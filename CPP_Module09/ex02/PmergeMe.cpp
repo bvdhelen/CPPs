@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   PmergeMe.cpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: bvdhelen <bvdhelen@student.42.fr>          +#+  +:+       +#+        */
+/*   By: eldiaz-c <eldiaz-c@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 03:08:01 by bvdhelen          #+#    #+#             */
-/*   Updated: 2026/11/09 15:07:21 by bvdhelen         ###   ########.fr       */
+/*   Updated: 2026/12/22 11:15:17 by eldiaz-c         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,6 +82,20 @@ void PmergeMe::parseInput(int argc, char **argv)
         _deque.push_back(number);
         i++;
     }
+}
+
+void PmergeMe::fillVector(int argc, char **argv)
+{
+    _vector.clear();
+    for (int i = 1; i < argc; i++)
+        _vector.push_back(parseNumber(argv[i]));
+}
+
+void PmergeMe::fillDeque(int argc, char **argv)
+{
+    _deque.clear();
+    for (int i = 1; i < argc; i++)
+        _deque.push_back(parseNumber(argv[i]));
 }
 
 void PmergeMe::printBefore() const
@@ -163,8 +177,10 @@ std::size_t PmergeMe::findInsertPositionVector(const std::vector<int> &chain, in
     return left;
 }
 
-void PmergeMe::insertPendingVector(std::vector<int> &chain, const std::vector<Pair> &pairs) const
+void PmergeMe::insertPendingVector(std::vector<int> &chain, const std::vector<Pair> &pairs, int straggler, bool hasStraggler) const
 {
+    std::size_t total;
+    int         number;
     std::size_t previous;
     std::size_t current;
     std::size_t next;
@@ -173,29 +189,39 @@ void PmergeMe::insertPendingVector(std::vector<int> &chain, const std::vector<Pa
     std::size_t limit;
     std::size_t position;
 
-    if (pairs.size() <= 1)
+    total = pairs.size();
+    if (hasStraggler)
+        total++;
+    if (total <= 1)
         return;
 
     previous = 1;
     current = 3;
-    while (previous < pairs.size())
+    while (previous < total)
     {
         end = current;
-        if (end > pairs.size())
-            end = pairs.size();
+        if (end > total)
+            end = total;
 
         index = end;
         while (index > previous)
         {
-            limit = 0;
-            while (limit < chain.size()
-                && chain[limit] != pairs[index - 1].large)
-                limit++;
+            if (index - 1 == pairs.size())
+            {
+                number = straggler;
+                limit = chain.size();
+            }
+            else
+            {
+                number = pairs[index - 1].small;
+                limit = 0;
+                while (limit < chain.size()
+                    && chain[limit] != pairs[index - 1].large)
+                    limit++;
+            }
 
-            position = findInsertPositionVector(chain,
-                    pairs[index - 1].small, limit);
-            chain.insert(chain.begin() + position,
-                pairs[index - 1].small);
+            position = findInsertPositionVector(chain, number, limit);
+            chain.insert(chain.begin() + position, number);
             index--;
         }
 
@@ -212,7 +238,7 @@ void    PmergeMe::fordJohnsonVector(std::vector<int> &values)
     std::vector<Pair>   sortedPairs;
     std::vector<int>    used;
     std::vector<int>    mainChain;
-    int                 straggler;
+    int                 straggler = 0;
     bool                hasStraggler;
     std::size_t         i;
     std::size_t         j;
@@ -259,15 +285,7 @@ void    PmergeMe::fordJohnsonVector(std::vector<int> &values)
         i++;
     }
     
-    insertPendingVector(mainChain, sortedPairs);
-    
-    if (hasStraggler)
-    {
-        std::size_t position;
-        
-        position = findInsertPositionVector(mainChain, straggler, mainChain.size());
-        mainChain.insert(mainChain.begin() + position, straggler);
-    }
+    insertPendingVector(mainChain, sortedPairs, straggler, hasStraggler);
 
     values = mainChain;
 }
@@ -328,8 +346,10 @@ std::size_t PmergeMe::findInsertPositionDeque(const std::deque<int> &chain, int 
     return left;
 }
 
-void PmergeMe::insertPendingDeque(std::deque<int> &chain, const std::deque<Pair> &pairs) const
+void PmergeMe::insertPendingDeque(std::deque<int> &chain, const std::deque<Pair> &pairs, int straggler, bool hasStraggler) const
 {
+    std::size_t total;
+    int         number;
     std::size_t previous;
     std::size_t current;
     std::size_t next;
@@ -338,29 +358,39 @@ void PmergeMe::insertPendingDeque(std::deque<int> &chain, const std::deque<Pair>
     std::size_t limit;
     std::size_t position;
 
-    if (pairs.size() <= 1)
+    total = pairs.size();
+    if (hasStraggler)
+        total++;
+    if (total <= 1)
         return;
 
     previous = 1;
     current = 3;
-    while (previous < pairs.size())
+    while (previous < total)
     {
         end = current;
-        if (end > pairs.size())
-            end = pairs.size();
+        if (end > total)
+            end = total;
 
         index = end;
         while (index > previous)
         {
-            limit = 0;
-            while (limit < chain.size()
-                && chain[limit] != pairs[index - 1].large)
-                limit++;
+            if (index - 1 == pairs.size())
+            {
+                number = straggler;
+                limit = chain.size();
+            }
+            else
+            {
+                number = pairs[index - 1].small;
+                limit = 0;
+                while (limit < chain.size()
+                    && chain[limit] != pairs[index - 1].large)
+                    limit++;
+            }
 
-            position = findInsertPositionDeque(chain,
-                    pairs[index - 1].small, limit);
-            chain.insert(chain.begin() + position,
-                pairs[index - 1].small);
+            position = findInsertPositionDeque(chain, number, limit);
+            chain.insert(chain.begin() + position, number);
             index--;
         }
 
@@ -377,7 +407,7 @@ void    PmergeMe::fordJohnsonDeque(std::deque<int> &values)
     std::deque<Pair>   sortedPairs;
     std::deque<int>    used;
     std::deque<int>    mainChain;
-    int                 straggler;
+    int                 straggler = 0;
     bool                hasStraggler;
     std::size_t         i;
     std::size_t         j;
@@ -424,15 +454,7 @@ void    PmergeMe::fordJohnsonDeque(std::deque<int> &values)
         i++;
     }
     
-    insertPendingDeque(mainChain, sortedPairs);
-    
-    if (hasStraggler)
-    {
-        std::size_t position;
-        
-        position = findInsertPositionDeque(mainChain, straggler, mainChain.size());
-        mainChain.insert(mainChain.begin() + position, straggler);
-    }
+    insertPendingDeque(mainChain, sortedPairs, straggler, hasStraggler);
 
     values = mainChain;
 }

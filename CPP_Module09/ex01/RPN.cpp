@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   RPN.cpp                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: bvdhelen <bvdhelen@student.42.fr>          +#+  +:+       +#+        */
+/*   By: eldiaz-c <eldiaz-c@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/11 20:34:27 by bvdhelen          #+#    #+#             */
-/*   Updated: 2026/09/15 16:03:44 by bvdhelen         ###   ########.fr       */
+/*   Updated: 2026/12/22 11:17:59 by eldiaz-c         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,6 +110,9 @@ int RPN::calculate(const std::string &expression)
     {
         if (expression[i] >= '0' && expression[i] <= '9')
         {
+            if (i + 1 < expression.length()
+                && expression[i + 1] >= '0' && expression[i + 1] <= '9')
+                throw std::runtime_error("Error");
             _stack.push(expression[i] - '0');
         }
         else if (expression[i] == '+')

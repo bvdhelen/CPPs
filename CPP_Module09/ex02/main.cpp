@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: bvdhelen <bvdhelen@student.42.fr>          +#+  +:+       +#+        */
+/*   By: eldiaz-c <eldiaz-c@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/14 03:08:18 by bvdhelen          #+#    #+#             */
-/*   Updated: 2026/11/09 15:16:25 by bvdhelen         ###   ########.fr       */
+/*   Updated: 2026/12/22 11:16:12 by eldiaz-c         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,12 +27,14 @@ int main(int argc, char **argv)
         pmerge.printBefore();
         
         start = std::clock();
+        pmerge.fillVector(argc, argv);
         pmerge.sortVector();
         end = std::clock();
         vectorTime = static_cast<double>(end - start)
             * 1000000.0 / CLOCKS_PER_SEC;
 
         start = std::clock();
+        pmerge.fillDeque(argc, argv);
         pmerge.sortDeque();
         end = std::clock();
         dequeTime = static_cast<double>(end - start)

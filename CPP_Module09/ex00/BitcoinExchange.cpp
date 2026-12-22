@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   BitcoinExchange.cpp                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: bvdhelen <bvdhelen@student.42.fr>          +#+  +:+       +#+        */
+/*   By: eldiaz-c <eldiaz-c@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/08/13 18:55:43 by bvdhelen          #+#    #+#             */
-/*   Updated: 2026/10/14 03:01:42 by bvdhelen         ###   ########.fr       */
+/*   Updated: 2026/12/22 10:58:42 by eldiaz-c         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -148,7 +148,7 @@ bool BitcoinExchange::isValidValue(const std::string &value)
 			decimal = true;
 		}
 		else if (std::isdigit(value[i]))
-			return true;
+			hasDigit = true;
 		else
 			return false;
 	}
@@ -161,11 +161,11 @@ std::string BitcoinExchange::trim(const std::string &str)
 	std::string::size_type start;
 	std::string::size_type end;
 
-	start = str.find_first_not_of(" \t");
+	start = str.find_first_not_of(" \t\r");
 	if (start == std::string::npos)
 		return "";
 
-	end = str.find_last_not_of(" \t");
+	end = str.find_last_not_of(" \t\r");
 
 	return str.substr(start, end - start + 1);
 }
